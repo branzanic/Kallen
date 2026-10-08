@@ -460,8 +460,8 @@ discrete sums, because a finite system has a discrete spectrum.</p>
   <tr><th>Field theory</th><th>Molecule</th></tr>
   <tr><td>$k^2$ &mdash; the argument</td><td>$E$, evaluated at $E_\mathrm{F}$</td></tr>
   <tr><td>$\kappa^2$ &mdash; intermediate-state mass</td><td>$\mathrm{IP}_n$, $\mathrm{EA}_a$ &mdash; the poles</td></tr>
-  <tr><td>$\rho(\kappa^2)$</td><td>residues $d^{\,n}_r d^{\,n}_s$ at each pole</td></tr>
-  <tr><td>$Z$</td><td>$\gamma_n=\lVert d^{\,n}\rVert^2$ &mdash; the pole strength</td></tr>
+  <tr><td>$\rho(\kappa^2)$</td><td>residues $d^{(n)}_r d^{(n)}_s$ at each pole</td></tr>
+  <tr><td>$Z$</td><td>$\gamma_n=\lVert d^{(n)}\rVert^2$ &mdash; the pole strength</td></tr>
   <tr><td>multi-particle continuum</td><td>shake-up satellites</td></tr>
   <tr><td>Eq.&nbsp;\eqref{eq:sumrule}</td><td>$\sum_n\gamma_n$ over both halves $=1$ per orbital</td></tr>
 </table>
@@ -471,15 +471,134 @@ discrete sums, because a finite system has a discrete spectrum.</p>
   <div class="box-title">Where the Dyson orbital comes from</div>
   <p>The numerator of the removal half factorises. Define</p>
   \begin{equation}
-    d^{\,n}(\mathbf{x}) \;=\; \sqrt{N}\!\int\!
+    d^{(n)}(\mathbf{x}) \;=\; \sqrt{N}\!\int\!
       \Psi^{N-1\,*}_n\,\Psi^{N}_0\;\mathrm{d}\mathbf{x}_2\cdots\mathrm{d}\mathbf{x}_N
     \label{eq:dyson}
   \end{equation}
-  <p>and the residue at pole $n$ is simply $d^{\,n}_r d^{\,n}_s$. So the <strong>Dyson
+  <p>and the residue at pole $n$ is simply $d^{(n)}_r d^{(n)}_s$. So the <strong>Dyson
   orbital is the residue of the K&auml;ll&eacute;n&ndash;Lehmann propagator at an ionisation
   pole</strong> &mdash; not a one-electron orbital, but an overlap between two
   many-electron wavefunctions differing by one electron. Its squared norm is the molecular
   $Z$.</p>
+</div>
+
+<h3>Worked example: evaluating $\gamma_n$ by hand</h3>
+
+<p>The definition is just a sum of squares. Resolve the Dyson orbital onto an orthonormal
+atom-centred basis, square every coefficient, and add them all up:</p>
+
+<div class="math-block">
+\begin{equation}
+  \gamma_n \;=\; \lVert d^{(n)}\rVert^2
+          \;=\; \sum_{r}\;\sum_{t\,\in\,r} \bigl(d^{(n)}_{r,t}\bigr)^2
+  \label{eq:gamma_explicit}
+\end{equation}
+</div>
+
+<p>where $r$ runs over atoms and $t$ over the NAOs on each atom. The second sum is the
+part worth unpacking, because each atom carries <em>several</em> NAOs of each type &mdash;
+one per shell &mdash; not one.</p>
+
+<h4>Step 1 &mdash; the Dyson orbital has one coefficient per NAO</h4>
+
+<p>Take thiophene's $2b_1$ ($\pi_1$) ionisation, the breakdown band of &sect;7, and look
+at the sulfur atom alone. In cc-pVDZ, sulfur carries <strong>18</strong> natural atomic
+orbitals, and the Dyson orbital for this ionisation has a coefficient on every one of
+them. That orbital is the wavefunction overlap of Eq.&nbsp;\eqref{eq:dyson}, evaluated
+between the CASSCF neutral ground state and the $n$-th cation state and then resolved onto
+the NAO basis. Writing $d^{(n)}$ for the orbital of pole $n$, this is $d^{(2)}$ &mdash;
+the superscript is a <em>label</em>, not a power, which matters in the next column:</p>
+
+<div class="table-wrapper">
+<table>
+  <tr><th>#</th><th>type</th><th>NAO occupancy</th><th>coefficient $d^{(2)}_{r,t}$</th><th>its square $\bigl(d^{(2)}_{r,t}\bigr)^2$</th></tr>
+  <tr><td>1</td><td>$s$</td><td>2.0000</td><td>0.000000</td><td>0.000000</td></tr>
+  <tr><td>2</td><td>$s$</td><td>2.0000</td><td>&minus;0.000000</td><td>0.000000</td></tr>
+  <tr><td>3</td><td>$s$</td><td>1.6281</td><td>&minus;0.000010</td><td>0.000000</td></tr>
+  <tr><td>4</td><td>$s$</td><td>0.0030</td><td>&minus;0.000001</td><td>0.000000</td></tr>
+  <tr><td>5</td><td>$p_x$</td><td>2.0000</td><td>0.000013</td><td>0.000000</td></tr>
+  <tr><td>6</td><td>$p_y$</td><td>2.0000</td><td>0.000023</td><td>0.000000</td></tr>
+  <tr><td>7</td><td>$p_z$</td><td>2.0000</td><td>&minus;0.000323</td><td>0.000000</td></tr>
+  <tr><td>8</td><td>$p_x$</td><td>0.9378</td><td>0.023948</td><td>0.000574</td></tr>
+  <tr><td>9</td><td>$p_y$</td><td>1.3515</td><td>0.031456</td><td>0.000989</td></tr>
+  <tr style="background:#1a2a1a"><td>10</td><td>$p_z$</td><td>1.6697</td><td><strong>0.433273</strong></td><td><strong>0.187725</strong></td></tr>
+  <tr><td>11</td><td>$p_x$</td><td>0.0013</td><td>0.001651</td><td>0.000003</td></tr>
+  <tr><td>12</td><td>$p_y$</td><td>0.0019</td><td>&minus;0.000590</td><td>0.000000</td></tr>
+  <tr><td>13</td><td>$p_z$</td><td>0.0024</td><td>&minus;0.019731</td><td>0.000389</td></tr>
+  <tr><td>14</td><td>$d_{z^2}$</td><td>0.0078</td><td>0.003975</td><td>0.000016</td></tr>
+  <tr><td>15</td><td>$d_{xz}$</td><td>0.0116</td><td>&minus;0.001404</td><td>0.000002</td></tr>
+  <tr><td>16</td><td>$d_{yz}$</td><td>0.0048</td><td>&minus;0.030296</td><td>0.000918</td></tr>
+  <tr><td>17</td><td>$d_{x^2-y^2}$</td><td>0.0028</td><td>0.002126</td><td>0.000005</td></tr>
+  <tr><td>18</td><td>$d_{xy}$</td><td>0.0127</td><td>&minus;0.001797</td><td>0.000003</td></tr>
+</table>
+</div>
+
+<div class="concept-box">
+  <div class="box-title">Read the occupancy column alongside the coefficient</div>
+  <p>NAOs 1, 2, 5, 6 and 7 have occupancy exactly $2.0000$: those are sulfur's core
+  $1s$, $2s$, $2p$. Their coefficients are zero to six decimals &mdash; ionising a
+  $\pi$ orbital does not touch the core. NAOs with occupancy near $0.001$&ndash;$0.01$
+  are Rydberg tails, and contribute almost nothing. What is left is the valence shell,
+  and within it <strong>one single NAO, #10, the valence $3p_z$</strong>, carries
+  $0.1877$ of the $0.1906$ on this atom.</p>
+  <p>That is the whole content of the ionisation, visible as one number: an electron
+  leaves the sulfur $p_z$, perpendicular to the ring plane.</p>
+</div>
+
+<h4>Step 2 &mdash; square, then sum by type and by atom</h4>
+
+<p>Squaring every coefficient and grouping gives sulfur's row:
+$s = 0.00000$, $p_x = 0.00058$, $p_y = 0.00099$,
+$p_z = 0.18811$ (that is #7 + #10 + #13), $d = 0.00094$ &mdash; total
+$\mathbf{0.19062}$. Doing the same for every atom:</p>
+
+<div class="table-wrapper">
+<table>
+  <tr><th>atom</th><th>$s$</th><th>$p_x$</th><th>$p_y$</th><th>$p_z$</th><th>$d$</th><th>atom total</th></tr>
+  <tr><td>S1</td><td>0.00000</td><td>0.00058</td><td>0.00099</td><td><strong>0.18811</strong></td><td>0.00094</td><td>0.19062</td></tr>
+  <tr><td>C2</td><td>0.00000</td><td>0.00031</td><td>0.00053</td><td><strong>0.10050</strong></td><td>0.00030</td><td>0.10164</td></tr>
+  <tr><td>C3</td><td>0.00000</td><td>0.00029</td><td>0.00050</td><td><strong>0.09513</strong></td><td>0.00019</td><td>0.09612</td></tr>
+  <tr><td>C4</td><td>0.00000</td><td>0.00030</td><td>0.00051</td><td><strong>0.09709</strong></td><td>0.00021</td><td>0.09810</td></tr>
+  <tr><td>C5</td><td>0.00000</td><td>0.00031</td><td>0.00054</td><td><strong>0.10166</strong></td><td>0.00027</td><td>0.10278</td></tr>
+  <tr><td>H2</td><td>0.00000</td><td>0.00000</td><td>0.00000</td><td>0.00001</td><td>0.00000</td><td>0.00001</td></tr>
+  <tr><td>H3</td><td>0.00000</td><td>0.00000</td><td>0.00000</td><td>0.00001</td><td>0.00000</td><td>0.00001</td></tr>
+  <tr><td>H4</td><td>0.00000</td><td>0.00000</td><td>0.00000</td><td>0.00001</td><td>0.00000</td><td>0.00001</td></tr>
+  <tr><td>H5</td><td>0.00000</td><td>0.00000</td><td>0.00000</td><td>0.00001</td><td>0.00000</td><td>0.00001</td></tr>
+  <tr><td colspan="6" style="text-align:right"><strong>total</strong></td><td><strong>0.58930</strong></td></tr>
+</table>
+</div>
+
+<div class="example-box">
+  <div class="box-title">Three things to read off it</div>
+  <ul>
+    <li><strong>It adds to $0.58930$</strong>, which is exactly the $\gamma$ the
+        calculation reports. No normalisation, no scaling &mdash; the number simply
+        <em>is</em> the squared length of the Dyson orbital.</li>
+    <li><strong>It is almost entirely $p_z$.</strong> The molecule lies in a plane and
+        $p_z$ is perpendicular to it, so this ionisation removes an electron from a
+        $\pi$ orbital. You can identify the state from the arithmetic alone, without
+        ever plotting it.</li>
+    <li><strong>The hydrogens contribute $10^{-5}$.</strong> A $\pi$ orbital has a nodal
+        plane containing the nuclei, and the H atoms sit in it. The numbers know the
+        symmetry.</li>
+  </ul>
+</div>
+
+<div class="warning-box">
+  <div class="box-title">One subtlety when the same coefficients are used for $G_{rs}$</div>
+  <p>The table above runs over <em>all</em> NAOs. The coupling sum keeps only the
+  <strong>valence</strong> tier, discarding core and Rydberg functions, which for this pole
+  gives $0.58646$ instead of $0.58930$ &mdash; $99.52\%$ of the total. The deficit is
+  small and affects both spectral sums equally, but it means the $\gamma_n$ quoted as a
+  spectroscopic quantity and the weights actually entering $G_{rs}$ differ in the fourth
+  decimal. Worth knowing before comparing them at that precision.</p>
+</div>
+
+<div class="key-box">
+  <div class="box-title">And the point of the whole exercise</div>
+  <p>$0.58930$, not $1$. The orbital picture would have put unit weight on this pole.
+  Some $41\%$ of the intensity is not here &mdash; it is in the two satellites of
+  &sect;7, at $0.094$ and $0.131$.</p>
 </div>
 
 <p>An electron-transfer coupling uses the <strong>removal half of
