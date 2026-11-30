@@ -43,7 +43,7 @@ runs/RESULTS.md
 #   <mol>_dyson.dys.molden.SF.1      the Dyson orbitals
 #   <mol>_dyson.scf.molden           the orbital-sum reference
 #   <mol>_dyson.log                  the poles
-# Scoped to runs/ on purpose: examples/o2_dyson.rasscf.molden is the O2
+# Scoped to runs/ on purpose: examples/o2_neutral.rasscf.molden is the O2
 # regression's NAO reference and MUST ship. An unscoped *_dyson.rasscf.molden
 # swallowed it, and the test then failed only in a fresh clone.
 runs/*/*_opt.scf.molden

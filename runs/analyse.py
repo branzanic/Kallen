@@ -7,13 +7,9 @@ E_F, because E_F is an input to the method and not an output of it.
 
 Kept out of kallen.py on purpose: kallen.py is strictly Dyson -> G_rs.
 
-Note on E_F.  kallen.py builds the midgap from ``poles[-1]`` -- the LAST pole in
-JobIph state order, not the first IP.  That is arbitrary (in the O2 example the
-state order is interleaved, so 'last' is neither the first nor a chosen pole) and
-it drifts as cation roots are added, which is the summation-window problem in
-another guise.  Here mu is built from IP_1, the lowest ionisation potential,
-which is what the fundamental gap actually means.  Both are printed so the
-difference is visible rather than assumed.
+Note on E_F.  kallen.py places E_F at -(IP_1 + EA)/2, IP_1 the lowest ionisation
+energy. The value built from the last pole is printed as well, to show how
+strongly G_rs depends on where E_F sits.
 """
 import sys
 from pathlib import Path
@@ -21,7 +17,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from kallen import grs_terms, completeness, _import_nao   # noqa: E402
+from kallen.spectral import grs_terms, completeness      # noqa: E402
+from kallen.nao.molcas import compute_nao_from_molcas as read_molcas  # noqa: E402
+from kallen.nao.coefficients import organize_coefficients  # noqa: E402
+from kallen.nao.construction import derive_nao_tiers   # noqa: E402
 
 HA_EV = 27.211386245988
 
@@ -32,7 +31,6 @@ QP_CUT = 0.45
 
 
 def load(reference, dyson, output, poles="best"):
-    read_molcas, organize_coefficients, derive_nao_tiers, _ = _import_nao()
     res = read_molcas(reference, dyson, output, pole_source=poles)
     try:
         tiers = derive_nao_tiers(res["ao_list"], res["nao_occupancies"])
@@ -76,9 +74,9 @@ def main(argv):
     print(f"\n=== {name} ===")
     print(f"  IP_1 = {ip1:.3f} eV   IP(last state) = {(-poles[-1])*HA_EV:.3f} eV"
           f"   EA = {a.ea_ev:+.3f} eV")
-    print(f"  E_F from IP_1        : {mu_first*HA_EV:+8.3f} eV  ({mu_first:+.6f} Ha)")
-    print(f"  E_F from last pole   : {mu_last*HA_EV:+8.3f} eV  ({mu_last:+.6f} Ha)"
-          "   <- kallen.py default")
+    print(f"  E_F from IP_1        : {mu_first*HA_EV:+8.3f} eV  ({mu_first:+.6f} Ha)"
+          "   <- kallen.py")
+    print(f"  E_F from last pole   : {mu_last*HA_EV:+8.3f} eV  ({mu_last:+.6f} Ha)")
     print(f"  SUM gamma_n          : {completeness(gam):.4f} over {len(gam)} poles")
 
     print(f"\n  {'n':>3} {'IP (eV)':>9} {'gamma':>8} {'d_r d_s':>12}"

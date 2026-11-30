@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """G_rs over every atom pair, in both frames, for the two worked examples.
 
-Frame 1 (Yoshizawa): orbital sum over the complete occupied manifold of the
-                     &SCF step, every pole at unit weight.
-Frame 2 (Dyson):     the RASSI/CASPT2 sum, weights computed.
+Frame 1 (Hartree-Fock): orbital sum over every &SCF orbital, occupied and
+                        virtual, every pole at unit weight.
+Frame 2 (Dyson):        the RASSI/XMS-CASPT2 sum over the computed ionised states,
+                        weights computed.
 
-Both from the SAME OpenMolcas run, same NAO basis, same E_F, same contraction,
-so the only difference between the two numbers for a given pair is the weights.
+Both from the SAME OpenMolcas run, same NAO basis, same E_F, same contraction, as
+in Table 1 of the paper (runs/make_pairs_table.py gives its orbit averages).
 Hydrogens are carried in the NAO basis but reported separately: the heavy-atom
 pairs are what a coupling map is read from.
 """
@@ -19,8 +20,12 @@ sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent))
 _buf = io.StringIO()
 with contextlib.redirect_stdout(_buf):
     from analyse import load, HA_EV
-    from kallen import _import_nao, grs_orbital
-    _read, _organize, _tiers, _ = _import_nao()
+    from kallen.spectral import grs_terms
+    from kallen.nao.coefficients import organize_coefficients as _organize
+    from kallen.nao.construction import derive_nao_tiers as _tiers
+    from kallen.nao.construction import transform_mos_to_nao_basis
+    from kallen.nao.molcas import read_molden_sections
+    from kallen.nao.molden import parse_molden_mos
 
 # E_F from the paper: mu = -(IP_1 + EA)/2, EA the vertical attachment energy.
 EF = {"thiophene": -0.136030, "pyrazine": -0.165365}
@@ -39,9 +44,6 @@ def frames(mol):
         # SCF orbitals expressed in the CASSCF reference's NAO basis, not in
         # one rebuilt from the SCF density -- otherwise the comparison spans
         # two bases as well as two spectral sums.
-        from compute_nao_from_molcas import (read_molden_sections,
-                                             parse_molden_mos,
-                                             transform_mos_to_nao_basis)
         sec = read_molden_sections(str(d / f"{mol}_dyson.scf.molden"))
         raw = parse_molden_mos({'mo': sec.get('mo', [])[1:]}, len(res["ao_list"]))
         C_hf = transform_mos_to_nao_basis(raw["C_ao_alpha"],
@@ -67,13 +69,13 @@ def main():
         pD, cD, eps, occ, cH = frames(mol)
         ef, lab, nh = EF[mol], LABEL[mol], NHEAVY[mol]
         print(f"\n=== {mol}   E_F = {ef*HA_EV:.2f} eV ===")
-        print(f"  {'pair':<10}{'Yoshizawa':>12}{'Dyson':>11}{'Dyson/Yosh':>12}"
-              f"{'|d| (A)':>10}")
+        print(f"  {'pair':<10}{'Hartree-Fock':>12}{'Dyson':>11}{'Dyson/HF':>12}")
         print("  " + "-" * 55)
         rows = []
         for i in range(1, nh + 1):
             for j in range(i + 1, nh + 1):
-                gy, _ = grs_orbital(cH, i, j, ef, eps, occ, occupied_only=True)
+                gy = sum(t.contribution for t in grs_terms(
+                    cH, i, j, ef, eps, range(len(eps))))
                 gd = gsum(cD, i, j, pD, ef)
                 rows.append((f"{lab[i-1]}-{lab[j-1]}", gy, gd,
                              gd / gy if gy else float("nan")))

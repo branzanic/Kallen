@@ -1,21 +1,27 @@
 *=======================================================================
-* pyrazine -- Kallen-Lehmann ingredients for the OpenMolcas 2027 contribution
+* pyrazine -- Dyson orbitals and XMS-CASPT2 ionisation energies for Kallen
 *
-* Produces, for a single molecule and in one job:
-*   - Dyson orbitals d^n  (RASSI DYSOn)   -> the spectral WEIGHTS
-*   - MS-CASPT2 state energies            -> the exact POLES  IP_n
-* which is everything  G_rs(E_F) = SUM_n d_r^n d_s^n / (E_F - IP_n)
-* needs.  Kallen reads them out of the standard Molden export.
+* One job gives everything the Dyson frame of Kallen needs:
+*   - Dyson orbitals d^(n) (RASSI DYSOn/DYSExport) -> weights gamma_n = |d^(n)|^2
+*   - XMS-CASPT2 state energies                    -> ionisation energies IP_n
+* for G_rs = SUM_n d_r^(n) d_s^(n) / (E_F + IP_n).
 *
-* Geometry: B3LYP/cc-pVDZ minimum (see pyrazine_opt.input), planar, C2v in
+* RASSI reads the JobMix files that CASPT2 writes, with EJOB, so the Dyson
+* orbitals belong to the XMS-CASPT2 states and come in the order of their
+* energies. With the RASSCF JobIph files they would belong to the CASSCF
+* states instead, and XMS-CASPT2 can reorder those.
+*
+* Geometry: B3LYP/cc-pVDZ minimum (see pyrazine_opt.input), planar, D2h in
 * fact but run in C1 on purpose -- the NAO construction needs a fixed
 * desymmetrised AO ordering, and atom indices must not be renumbered
 * between the optimisation and this job.
 *
-* Active space: the ten frontier orbitals -- five highest occupied and
-* five lowest virtual by RHF energy -- i.e. CAS(10,10) for the neutral
-* and CAS(9,10) for the cation, on the same orbitals.
-* The five highest occupied span both nitrogen lone pairs n+(6ag) and n-(5b1u) and the upper pi manifold -- the n/pi ordering is the point.
+* Active space: started from the ten frontier orbitals -- five highest
+* occupied and five lowest virtual by RHF energy -- i.e. CAS(10,10) for the
+* neutral and CAS(9,10) for the cation. The five highest occupied RHF
+* orbitals are n+(6ag), n-(5b1u), 1b1g, 1b2g and a b3g sigma orbital.
+* CASSCF exchanges the last for 1b3u (pi), so the converged space holds both
+* lone pairs and the whole pi system -- the n/pi ordering is the point.
 *
 * JOB001 MUST be the neutral: RASSI's Dyson loop runs JSTATE=1..DYSEXPSF
 * over initial states and ISTATE=JSTATE+1..NSTATE over final states
@@ -47,13 +53,16 @@
 * Natural orbitals of the N-electron reference define the NAO basis.
 * Their occupations are FRACTIONAL -- the density must be occupation-
 * weighted, not cut at occ >= 1.
->>COPY $Project.rasscf.molden  pyrazine_neutral.rasscf.molden
->>COPY $Project.JobIph         JOB001
+* $CurrDir: a relative destination would land in the WorkDir
+>>COPY $Project.rasscf.molden  $CurrDir/pyrazine_neutral.rasscf.molden
 
 &CASPT2
   Title      = CASPT2 on the neutral reference
   Multistate = 1 1
   Imaginary  = 0.1
+
+* the neutral with its CASPT2 energy, for RASSI (EJOB)
+>>COPY $Project.JobMix  JOB001
 
 *----------------------------------------------------------------------
 * XMULtistate, not MULtistate.  The cation manifold here is strongly
@@ -66,8 +75,7 @@
 * first and removes the dependence.  Both molecules use it, for
 * comparability.  (MS-CASPT2 also runs to completion here -- XMS is
 * chosen on the physics, not to work around a failure.)
-* Poles are therefore read with --poles mscaspt2 (the reader's
-* 'X?MS-CASPT2 Root' pattern); the neutral contributes its MS row.
+* Kallen reads the energies per &CASPT2 block (--poles best).
 * (N-1)-electron final states: cation doublets, 8 roots -> 8 poles
 *----------------------------------------------------------------------
 &RASSCF
@@ -79,28 +87,31 @@
   Ras2     = 10
   CIRoot   = 8 8 1
 
->>COPY $Project.JobIph  JOB002
-
 &CASPT2
   Title      = XMS-CASPT2 on the cation doublets
   XMultistate = 8 1 2 3 4 5 6 7 8
   Imaginary  = 0.1
 
+* the XMS-CASPT2 states with their energies, for RASSI (EJOB)
+>>COPY $Project.JobMix  JOB002
+
 *----------------------------------------------------------------------
-* Dyson orbitals and amplitudes.
+* Dyson orbitals and their weights.
 *
-* The Molden coefficients are the UN-NORMALISED Dyson orbitals; their
-* squared norm IS the pole strength (src/rassi/mkdysorb.f:117).  Do not
-* normalise on read -- that silently deletes the spectral weights.
+* The Molden coefficients are the UN-NORMALISED Dyson orbitals. Their
+* squared norm is the weight gamma_n, which RASSI also writes as Occup=
+* (DYSNORM, src/rassi/dysnorm.f). Do not normalise on read.
 *
-* Do NOT take the poles from the Molden Ene= field: molden_dysorb.f:814
-* writes F10.4, truncating at 1e-4 Ha.  Difference the MS-CASPT2 state
-* energies in this output instead, at full precision.
+* Do NOT take the energies from the Molden Ene= field, which is written
+* F10.4 (src/property_util/molden_dysorb.F90). Kallen reads the
+* XMS-CASPT2 energies from this output at full precision.
 *----------------------------------------------------------------------
 &RASSI
   NrOfJobIphs = 2  1 8
   1
   1 2 3 4 5 6 7 8
+* EJOB: state energies from the JobMix files (CASPT2, XMS-CASPT2)
+  EJOB
   DYSOn
   DYSExport
   1 0

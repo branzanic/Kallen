@@ -1,0 +1,13 @@
+  spin           : restricted
+  orbitals       : 104, HOMO = 21, LUMO = 22 (1-based)
+  window         : MOs 1-104 (104 orbitals)
+  E_F            : -0.132350 Ha (midgap)
+  nearest orbital: 6.105 eV away
+
+      pair    G_rs (1/Ha)   largest term   from orbital
+--------------------------------------------------------
+   1-2           1.279696       0.744152           LUMO
+   1-4          -1.911787      -1.286729           LUMO
+   2-3           1.505176       1.111024           HOMO
+   2-5          -2.095778      -1.111025           HOMO
+   1-7           0.198263       0.111111         HOMO-1

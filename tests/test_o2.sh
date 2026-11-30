@@ -3,13 +3,13 @@
 #
 # The numbers are from OpenMolcas master (biorthogonality-corrected amplitudes).
 # Molcas 8.6 gives pole strengths ~0.3% lower and will NOT match -- that is a real
-# difference between the builds, not a tolerance problem. See OPENMOLCAS_CHECK.md.
+# difference between the builds, not a tolerance problem (these outputs are OpenMolcas 25.06).
 set -u
 cd "$(dirname "$0")/.."
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 gunzip -c examples/o2_dyson.openmolcas.out.gz > "$T/om.out"
 
-python3 kallen.py --reference examples/o2_dyson.rasscf.molden \
+python3 kallen.py dyson --reference examples/o2_neutral.rasscf.molden \
                   --dyson     examples/o2_dyson.dys.molden.SF.1 \
                   --output    "$T/om.out" \
                   --anion-output examples/o2_anion.out \
