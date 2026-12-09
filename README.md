@@ -27,16 +27,18 @@ the ionised states you already computed.
 
 ## Install
 
-Clone and run. The only requirement is **numpy**.
+The only requirement is **numpy**.
 
 ```bash
 git clone https://github.com/branzanic/Kallen.git
 cd Kallen
-python3 kallen.py --help
+pip install .          # installs the `kallen` command
+kallen --help
 ```
 
-Nothing else is needed: the natural-atomic-orbital machinery ships in `kallen/nao/`
-(see `kallen/nao/PROVENANCE.md`). `python3 -m kallen --help` works the same way.
+Without installing, `python3 kallen.py ...` from the top of the clone does the same, and
+the examples and tests below use that form. Nothing else is needed: the
+natural-atomic-orbital machinery ships in `kallen/nao/` (see `kallen/nao/PROVENANCE.md`).
 
 ## Tutorials
 

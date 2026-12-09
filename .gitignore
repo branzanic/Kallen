@@ -56,3 +56,4 @@ runs/*/xmldump
 runs/*/*cas14*
 *_adc3.npz
 *_opt.log
+build/
