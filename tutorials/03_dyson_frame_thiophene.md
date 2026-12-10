@@ -2,7 +2,7 @@
 
 **Goal:** run the Dyson frame on a production calculation, find the ionisations where the
 one-electron picture breaks down, compare with the Hartree–Fock frame in one command, and
-reproduce Table 1 of the paper.
+evaluate every heavy-atom pair.
 
 **Time:** ten minutes. **Needs:** numpy. All inputs are in `runs/thiophene/`.
 
@@ -133,15 +133,15 @@ Three ionisations carry the pair: the sulfur lone pair (−0.64) and the ²B₂ 
 against the weakened π₁ band (+0.46), whose contribution is smaller than full weight would give. This is the use of the Dyson frame: it tells you which
 ionised states couple two atoms, and by how much once correlation is accounted for.
 
-## 5. Reproduce the paper
+## 5. Every heavy-atom pair
 
 ```bash
-python3 runs/make_pairs_table.py      # Table 1: every heavy-atom pair, both molecules
-bash runs/reproduce.sh                # Tables 1 and 2, then the regression tests
+python3 runs/all_pairs.py      # G_rs for every atom pair, both frames, both molecules
 ```
 
-The first prints the LaTeX rows of Table 1. Rows are symmetry-equivalent pairs, averaged, with
-the spread printed as a check (0.0204 Ha⁻¹ for thiophene, 0.0006 for pyrazine).
+It prints both frames for every pair of heavy atoms. Symmetry-equivalent pairs should agree:
+the largest difference within a set of equivalent pairs is 0.0204 Ha⁻¹ for thiophene and
+0.0006 for pyrazine.
 
 Pyrazine's 0.0006 is at the level of the Hartree–Fock check in tutorial 02. Thiophene's
 0.0204 comes from the Dyson frame: its Hartree–Fock column agrees to 0.0044 Ha⁻¹. Run in C1,

@@ -7,7 +7,7 @@ Frame 2 (Dyson):        the RASSI/XMS-CASPT2 sum over the computed ionised state
                         weights computed.
 
 Both from the SAME OpenMolcas run, same NAO basis, same E_F, same contraction, as
-in Table 1 of the paper (runs/make_pairs_table.py gives its orbit averages).
+in Table 1 of the paper (which averages over symmetry-equivalent pairs).
 Hydrogens are carried in the NAO basis but reported separately: the heavy-atom
 pairs are what a coupling map is read from.
 """

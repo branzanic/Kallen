@@ -90,21 +90,45 @@ summed (the orbital sum includes the virtual orbitals). `--hf-window` sets its o
 `--pairs` evaluates every atom pair carrying valence NAOs. The form without a subcommand
 (`kallen.py --reference ... --dyson ... --output ...`) still runs the Dyson frame.
 
-Points about the deck that fail silently if missed are documented in the deck
-comments (`runs/thiophene/thiophene_dyson.input`) and in the paper's SI: `group=c1` is required; `JOB001` must be
-the neutral; RASSI should read the JobMix files that CASPT2 writes, with `EJOB`, so that
-each Dyson orbital belongs to the multistate CASPT2 state whose energy it is paired with
-(from JobIph files Kallen rotates the CASSCF-state orbitals into those states, checked by
-`tests/test_rotation.sh`); and the Dyson amplitudes must **not** be renormalised on read,
-because their squared norms *are* the pole strengths.
+## Reading the OpenMolcas output
+
+Kallen handles the points below itself. They matter to anyone reading the same files with
+their own scripts: missing any of them gives wrong numbers without an error.
+
+- **Deck.** `group=c1` is required (Kallen needs a fixed AO ordering and atom numbering),
+  `JOB001` must be the neutral, and the neutral's `$Project.rasscf.molden` must be saved
+  (`>>COPY ... $CurrDir/...`) before the cation `&RASSCF` overwrites it. Tutorial 03 goes through the deck step by
+  step.
+- **Dyson orbitals are not renormalised**, because the squared norm of each is the weight
+  γ_n. RASSI writes the same number as the Molden `Occup=` field (`DYSNORM` in
+  `src/rassi/dysnorm.f`).
+- **Ionisation energies come from the CASPT2 energies in the output**, because the Molden
+  `Ene=` field holds the binding energy rounded to four decimals (`F10.4`,
+  `src/property_util/molden_dysorb.F90`).
+- **JobMix, not JobIph.** RASSI reads the JobMix files with `EJOB`, so each Dyson orbital
+  belongs to the zeroth-order function of an XMS-CASPT2 state and pairs with that state's
+  energy. From the RASSCF JobIph files RASSI gives the Dyson orbitals of the CASSCF states
+  instead, which XMS-CASPT2 mixes and reorders (in thiophene the sulfur lone pair falls below
+  the π₁ band). For such a run Kallen rotates the orbitals with the eigenvectors CASPT2 prints
+  under `In terms of the input states`, which reproduces the JobMix result
+  (`tests/test_rotation.sh`).
+- **Energies are read per `&CASPT2` block** (`--poles best`). A single-root block prints no
+  multistate line (`IFMSCOUP`), so collecting `XMS-CASPT2 Root` lines would miss the neutral
+  and shift every ionisation energy by one state.
+- **The NAOs are built from the occupation-weighted density** P = C diag(n) Cᵀ of the CASSCF
+  natural orbitals. A cut at occupation ≥ 1 would discard 0.22 electrons (thiophene) and 0.27
+  (pyrazine).
+- **Atom-pair products are formed over the valence NAOs, type by type**,
+  Σ_t d_{r,t} d_{s,t}. Cross terms such as an s NAO on one atom with an in-plane p NAO on the
+  other change sign between symmetry-equivalent pairs and would split the four N–C pairs of
+  pyrazine.
 
 ## Reproducing the published numbers
 
 `runs/` contains the complete OpenMolcas inputs and outputs for both worked
-examples, so every number in the paper can be regenerated from a clone:
+examples, so they can be rerun from a clone:
 
 ```bash
-bash runs/reproduce.sh             # Tables 1 and 2 of the paper, then the regressions
 bash tests/test_o2.sh              # the O2 regression
 bash tests/test_rotation.sh        # JobIph orbitals rotated = JobMix/EJOB run
 bash tests/test_worked_examples.sh # thiophene and pyrazine, Dyson frame

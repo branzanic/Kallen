@@ -57,3 +57,9 @@ runs/*/*cas14*
 *_adc3.npz
 *_opt.log
 build/
+# Paper-only helpers (they live in the private Paper/ repository)
+runs/make_pairs_table.py
+runs/reproduce.sh
+
+# Lessons are kept local for now (not part of the public repository)
+lessons/

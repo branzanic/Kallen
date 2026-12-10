@@ -7,7 +7,7 @@ command runs as written and every number shown is one you will get back.
 |---|---|---|---|
 | 01 | [First run](01_first_run_o2.md) | O₂ | the files Kallen reads, a Dyson-frame run, how to read every block of the output |
 | 02 | [The Hartree–Fock frame](02_hartree_fock_frame.md) | pyrazine | `kallen hf` on an SCF Molden file, which orbitals carry a pair, the orbital window, a symmetry check |
-| 03 | [The Dyson frame: thiophene](03_dyson_frame_thiophene.md) | thiophene | a production deck, pole strengths, both frames side by side, reproducing Table 1 of the paper |
+| 03 | [The Dyson frame: thiophene](03_dyson_frame_thiophene.md) | thiophene | a production deck, pole strengths, both frames side by side, every heavy-atom pair |
 
 Run every command from the top of the repository. The only requirement is numpy.
 OpenMolcas is needed only to regenerate the inputs, and the tutorials say where.
